@@ -63,10 +63,10 @@ launch_windows() {
     local win_dir=$(echo "$dir" | sed 's|/|\\|g')
 
     if $first; then
-      wt_cmd="$wt_cmd new-tab --title \"$title\" -d \"$win_dir\" claude --resume \"$sid\""
+      wt_cmd="$wt_cmd new-tab --profile \"Windows PowerShell\" --title \"$title\" -d \"$win_dir\" claude --resume \"$sid\""
       first=false
     else
-      wt_cmd="$wt_cmd \\; new-tab --title \"$title\" -d \"$win_dir\" claude --resume \"$sid\""
+      wt_cmd="$wt_cmd \\; new-tab --profile \"Windows PowerShell\" --title \"$title\" -d \"$win_dir\" claude --resume \"$sid\""
     fi
   done
 
@@ -258,6 +258,15 @@ source_msg="(sessions/ から取得)"
 # sessions/ が空ならバックアップから
 if [[ "$found_live" == false && -f "$BACKUP_FILE" ]]; then
   while IFS=$'\t' read -r cwd sid started_sec; do
+    # started_sec が空の場合（旧フォーマット）は age チェックをスキップ
+    if [[ -z "$started_sec" ]]; then
+      if [[ -n "$cwd" && -n "$sid" ]] && dir_exists "$cwd"; then
+        cwds+=("$cwd")
+        sids+=("$sid")
+        names+=("$(basename "$cwd")")
+      fi
+      continue
+    fi
     age=$(( now - ${started_sec:-0} ))
     if [[ -n "$cwd" && -n "$sid" && $age -lt $MAX_AGE ]] && dir_exists "$cwd"; then
       cwds+=("$cwd")

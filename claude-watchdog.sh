@@ -82,5 +82,5 @@ while true; do
     done
     mv "$BACKUP_FILE.tmp" "$BACKUP_FILE"
   fi
-  sleep "$INTERVAL"
+  /usr/bin/sleep "$INTERVAL"
 done
